@@ -8,12 +8,10 @@
     />
     <field name="arch" type="xml">
       <field name="product_packaging_id" position="attributes">
-        <attribute name="invisible">tolvasa</attribute>
-        <attribute name="readonly">state in ['done', 'cancel'] or is_locked</attribute>
+        <attribute name="readonly">state in ('cancel', 'done') and is_locked</attribute>
       </field>
       <field name="product_packaging_qty" position="attributes">
-        <attribute name="invisible">tolvasa</attribute>
-        <attribute name="readonly">state in ['done', 'cancel'] or is_locked</attribute>
+        <attribute name="readonly">state in ('cancel', 'done') and is_locked</attribute>
       </field>
     </field>
   </record>
