@@ -75,16 +75,28 @@ class AccountMoveLine(models.Model):
     @api.constrains("analytic_line_ids", "debit", "credit")
     def _check_line_distribution(self):
         for line in self:
+            rounding = (
+                line.currency_id.rounding or line.company_currency_id.rounding
+            )
+            if (
+                float_is_zero(line.debit, precision_rounding=rounding)
+                and float_is_zero(line.credit, precision_rounding=rounding)
+            ):
+                continue
             if line.analytic_line_ids:
-                rounding = (
-                    line.currency_id.rounding or line.company_currency_id.rounding
+                analytic_line_ids = line.analytic_line_ids.filtered(
+                    lambda analytic: not float_is_zero(
+                        analytic.amount, precision_rounding=rounding
+                    )
                 )
-                amount = sum(line.analytic_line_ids.mapped("amount"))
+                if not analytic_line_ids:
+                    continue
+                amount = sum(analytic_line_ids.mapped("amount"))
                 invalid_distribution = (
                     float_compare(-amount, line.debit, precision_rounding=rounding) != 0
                     and float_compare(amount, line.credit, precision_rounding=rounding)
                     != 0
-                ) or float_is_zero(amount, precision_rounding=rounding)
+                )
                 if invalid_distribution:
                     raise ValidationError(
                         _(
