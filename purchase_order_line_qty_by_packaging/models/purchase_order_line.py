@@ -1,7 +1,6 @@
 # Copyright 2023 Alfredo de la Fuente - AvanzOSC
 # License AGPL-3 - See http://www.gnu.org/licenses/agpl-3.0.html
 from odoo import api, fields, models
-from odoo.tools import float_round
 
 
 class PurchaseOrderLine(models.Model):
@@ -23,15 +22,12 @@ class PurchaseOrderLine(models.Model):
 
     @api.onchange("product_qty")
     def _onchange_product_qty(self):
-        if self.product_packaging_id and self.product_qty:
-            packaging_uom = self.product_packaging_id.product_uom_id
-            packaging_uom_qty = self.product_uom._compute_quantity(
-                self.product_qty, packaging_uom
-            )
-            self.product_packaging_qty = float_round(
-                packaging_uom_qty / self.product_packaging_id.qty,
-                precision_rounding=packaging_uom.rounding,
-            )
+        # KLO: no se recalcula product_packaging_qty al modificar product_qty.
+        # Así la columna "Cantidad" es editable de forma independiente, alineado
+        # con el comportamiento de los pedidos de venta. La dirección inversa
+        # (product_packaging_qty -> product_qty) sigue gestionada por el compute
+        # _compute_product_qty del núcleo de purchase.
+        return
 
     @api.onchange("product_id")
     def onchange_product_id(self):
