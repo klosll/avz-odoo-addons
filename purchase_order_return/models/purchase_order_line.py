@@ -23,12 +23,11 @@ class PurchaseOrderLine(models.Model):
             self.product_qty = 0
         return result
 
-    @api.model
-    def create(self, vals):
-        line = super().create(vals)
-        if line.order_id.state == "purchase":
-            line._apply_line_quantities()
-        return line
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines.filtered(lambda l: l.order_id.state == "purchase")._apply_line_quantities()
+        return lines
 
     def write(self, values):
         for line in self:
