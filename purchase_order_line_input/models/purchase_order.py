@@ -261,26 +261,27 @@ class PurchaseOrderLine(models.Model):
                 }
             )
 
-    @api.model
-    def create(self, vals):
-        if not vals.get("order_id", False):
-            purchase_order = self.env["purchase.order"]
-            new_po = purchase_order.new(
-                {
-                    "partner_id": vals.pop("partner_id"),
-                }
-            )
-            for onchange_method in new_po._onchange_methods["partner_id"]:
-                onchange_method(new_po)
-            order_data = new_po._convert_to_write(new_po._cache)
-            # picking_type_id is required in DB but its default may be disabled
-            # (sale_order_type_config sets default=False), so fill it here to
-            # let the on-the-fly purchase order be created.
-            if not order_data.get("picking_type_id"):
-                company_id = order_data.get("company_id") or new_po.env.company.id
-                order_data["picking_type_id"] = new_po._get_picking_type(company_id).id
-            vals["order_id"] = new_po.create(order_data).id
-        return super().create(vals)
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if not vals.get("order_id", False):
+                purchase_order = self.env["purchase.order"]
+                new_po = purchase_order.new(
+                    {
+                        "partner_id": vals.pop("partner_id"),
+                    }
+                )
+                for onchange_method in new_po._onchange_methods["partner_id"]:
+                    onchange_method(new_po)
+                order_data = new_po._convert_to_write(new_po._cache)
+                # picking_type_id is required in DB but its default may be disabled
+                # (sale_order_type_config sets default=False), so fill it here to
+                # let purchase order be created.
+                if not order_data.get("picking_type_id"):
+                    company_id = order_data.get("company_id") or new_po.env.company.id
+                    order_data["picking_type_id"] = new_po._get_picking_type(company_id).id
+                vals["order_id"] = new_po.create(order_data).id
+        return super().create(vals_list)
 
     def _prepare_compute_all_values(self):
         # Hook method to returns the different argument values for the
