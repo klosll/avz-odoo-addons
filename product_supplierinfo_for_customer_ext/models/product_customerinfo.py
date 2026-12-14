@@ -6,23 +6,23 @@ from odoo import api, models
 class ProductCustomerInfo(models.Model):
     _inherit = "product.customerinfo"
 
-    @api.model
-    def create(self, vals):
-        if (
-            "params" in self.env.context
-            and "model" in self.env.context.get("params", {})
-            and self.env.context.get("params").get("model", "aa") == "product.product"
-        ):
-            vals["product_id"] = self.env.context.get("params").get("id", "aa")
-        if (
-            "product_id" in vals
-            and vals.get("product_id", False)
-            and "product_tmpl_id" not in vals
-        ):
-            product = self.env["product.product"].browse(vals.get("product_id"))
-            vals["product_tmpl_id"] = product.product_tmpl_id.id
-        customer_info = super().create(vals)
-        return customer_info
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if (
+                "params" in self.env.context
+                and "model" in self.env.context.get("params", {})
+                and self.env.context.get("params").get("model", "aa") == "product.product"
+            ):
+                vals["product_id"] = self.env.context.get("params").get("id", "aa")
+            if (
+                "product_id" in vals
+                and vals.get("product_id", False)
+                and "product_tmpl_id" not in vals
+            ):
+                product = self.env["product.product"].browse(vals.get("product_id"))
+                vals["product_tmpl_id"] = product.product_tmpl_id.id
+        return super().create(vals_list)
 
     def write(self, vals):
         if vals == {}:
