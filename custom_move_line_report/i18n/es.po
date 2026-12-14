@@ -226,10 +226,17 @@ msgid "Picking Type"
 msgstr "Tipo de operación"
 
 #. module: custom_move_line_report
-#: model:ir.model.fields,field_description:custom_move_line_report.field_stock_move_line_report__sale_type_id
+#: model:ir.model.fields,field_description:custom_move_line_report.field_stock_move_line_report__commercial_partner_id
 #: model_terms:ir.ui.view,arch_db:custom_move_line_report.stock_move_line_report_view_search
-msgid "Sale Type"
-msgstr "Tipo de pedido de venta"
+msgid "Commercial Partner"
+msgstr "Socio comercial"
+
+#. module: custom_move_line_report
+#: model:ir.model.fields,field_description:custom_move_line_report.field_stock_move_line__contact_sale_type_id
+#: model:ir.model.fields,field_description:custom_move_line_report.field_stock_move_line_report__contact_sale_type_id
+#: model_terms:ir.ui.view,arch_db:custom_move_line_report.stock_move_line_report_view_search
+msgid "Contact Sale Type"
+msgstr "Tipo de venta de contacto"
 
 #. module: custom_move_line_report
 #: model:ir.model.fields,field_description:custom_move_line_report.field_stock_move_line_report__product_id
@@ -307,7 +314,7 @@ msgstr "Infome de movimientos de producto"
 #. module: custom_move_line_report
 #. odoo-python
 #: code:addons/custom_move_line_report/reports/stock_move_line_report.py:0
-msgid "Entries/Outputs Report"
+msgid "Stock Move Report"
 msgstr "Informe entradas/salidas"
 
 #. module: custom_move_line_report

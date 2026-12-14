@@ -149,11 +149,6 @@ class StockMoveLineReport(models.Model):
         comodel_name="stock.picking.type",
         readonly=True,
     )
-    sale_type_id = fields.Many2one(
-        string="Sale Type",
-        comodel_name="sale.order.type",
-        readonly=True,
-    )
     ref = fields.Char(
         string="Reference",
         readonly=True,
@@ -162,11 +157,20 @@ class StockMoveLineReport(models.Model):
         comodel_name="product.category",
         readonly=True,
     )
+    commercial_partner_id = fields.Many2one(
+        comodel_name="res.partner",
+        readonly=True,
+    )
+    contact_sale_type_id = fields.Many2one(
+        string="Contact Sale Type",
+        comodel_name="sale.order.type",
+        readonly=True,
+    )
 
     def action_view_move_report(self):
         context = self.env.context.copy()
         return {
-            "name": _("Entries/Outputs Report"),
+            "name": _("Stock Move Report"),
             "view_mode": "pivot,list",
             "res_model": "stock.move.line.report",
             "type": "ir.actions.act_window",
@@ -287,10 +291,11 @@ class StockMoveLineReport(models.Model):
             line.move_id,
             line.picking_id,
             line.picking_type_id,
-            line.sale_type_id,
             line.ref,
             line.production_id,
             line.partner_id,
+            line.commercial_partner_id,
+            line.contact_sale_type_id,
             line.product_id,
             line.product_category_type_id,
             line.product_category_id,
@@ -324,8 +329,9 @@ class StockMoveLineReport(models.Model):
                     stock_move_line.move_id AS move_id,
                     stock_move_line.picking_id AS picking_id,
                     stock_move_line.picking_type_id AS picking_type_id,
-                    picking.sale_type_id AS sale_type_id,
                     stock_move_line.picking_partner_id AS partner_id,
+                    picking_partner.commercial_partner_id AS commercial_partner_id,
+                    stock_move_line.contact_sale_type_id AS contact_sale_type_id,
                     stock_move_line.production_id AS production_id,
                     stock_move_line.product_id AS product_id,
                     product_category.type_id AS product_category_type_id,
@@ -377,14 +383,17 @@ class StockMoveLineReport(models.Model):
                         batch.location_id = batch_location.id
                 LEFT JOIN stock_picking AS picking ON
                         stock_move_line.picking_id = picking.id
+                LEFT JOIN res_partner AS picking_partner ON
+                        stock_move_line.picking_partner_id = picking_partner.id
                 UNION ALL
                 SELECT
                     stock_move_line.id AS move_line_id,
                     stock_move_line.move_id AS move_id,
                     stock_move_line.picking_id AS picking_id,
                     stock_move_line.picking_type_id AS picking_type_id,
-                    picking.sale_type_id AS sale_type_id,
                     stock_move_line.picking_partner_id AS partner_id,
+                    picking_partner.commercial_partner_id AS commercial_partner_id,
+                    stock_move_line.contact_sale_type_id AS contact_sale_type_id,
                     stock_move_line.production_id AS production_id,
                     stock_move_line.product_id AS product_id,
                     product_category.type_id AS product_category_type_id,
@@ -436,14 +445,17 @@ class StockMoveLineReport(models.Model):
                         batch.location_id = batch_location.id
                 LEFT JOIN stock_picking AS picking ON
                         stock_move_line.picking_id = picking.id
+                LEFT JOIN res_partner AS picking_partner ON
+                        stock_move_line.picking_partner_id = picking_partner.id
                 UNION ALL
                 SELECT
                     stock_move_line.id AS move_line_id,
                     stock_move_line.move_id AS move_id,
                     stock_move_line.picking_id AS picking_id,
                     stock_move_line.picking_type_id AS picking_type_id,
-                    picking.sale_type_id AS sale_type_id,
                     stock_move_line.picking_partner_id AS partner_id,
+                    picking_partner.commercial_partner_id AS commercial_partner_id,
+                    stock_move_line.contact_sale_type_id AS contact_sale_type_id,
                     stock_move_line.production_id AS production_id,
                     stock_move_line.product_id AS product_id,
                     product_category.type_id AS product_category_type_id,
@@ -493,6 +505,8 @@ class StockMoveLineReport(models.Model):
                         stock_move_line.product_category_id = product_category.id
                 LEFT JOIN stock_picking AS picking ON
                         stock_move_line.picking_id = picking.id
+                LEFT JOIN res_partner AS picking_partner ON
+                        stock_move_line.picking_partner_id = picking_partner.id
                 WHERE
                     location_origin_id.usage = 'production' AND
                     stock_move_line.batch_id IS NOT NULL
@@ -502,8 +516,9 @@ class StockMoveLineReport(models.Model):
                     stock_move_line.move_id AS move_id,
                     stock_move_line.picking_id AS picking_id,
                     stock_move_line.picking_type_id AS picking_type_id,
-                    picking.sale_type_id AS sale_type_id,
                     stock_move_line.picking_partner_id AS partner_id,
+                    picking_partner.commercial_partner_id AS commercial_partner_id,
+                    stock_move_line.contact_sale_type_id AS contact_sale_type_id,
                     stock_move_line.production_id AS production_id,
                     stock_move_line.product_id AS product_id,
                     product_category.type_id AS product_category_type_id,
@@ -553,6 +568,8 @@ class StockMoveLineReport(models.Model):
                         stock_move_line.product_category_id = product_category.id
                 LEFT JOIN stock_picking AS picking ON
                         stock_move_line.picking_id = picking.id
+                LEFT JOIN res_partner AS picking_partner ON
+                        stock_move_line.picking_partner_id = picking_partner.id
                 WHERE
                     location_origin_id.usage = 'production' AND
                     stock_move_line.batch_id IS NOT NULL
