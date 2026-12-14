@@ -12,8 +12,15 @@ class ResPartner(models.Model):
             {
                 "search_default_groupby_product": 2,
                 "search_default_from": 1,
-                "pivot_measures": ["entry_qty", "output_qty", "quantity"],
+                "pivot_measures": ["entry_qty", "output_qty", "qty_done"],
             }
+        )
+        move_lines = self.env["stock.move.line.report"].search(
+            [
+                "|",
+                ("partner_id.commercial_partner_id", "in", self.ids),
+                ("partner_id", "in", self.ids),
+            ]
         )
         cron = self.env.ref(
             "custom_move_line_report.refresh_materialized_view",
@@ -25,11 +32,7 @@ class ResPartner(models.Model):
             "name": _("Stock Move Lines Report"),
             "view_mode": "pivot,list",
             "res_model": "stock.move.line.report",
-            "domain": [
-                "|",
-                ("partner_id.commercial_partner_id", "in", self.ids),
-                ("partner_id", "in", self.ids),
-            ],
+            "domain": [("id", "in", move_lines.ids)],
             "type": "ir.actions.act_window",
             "context": context,
         }
