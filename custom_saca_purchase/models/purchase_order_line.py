@@ -27,9 +27,10 @@ class PurchaseOrderLine(models.Model):
         store=True,
     )
     price_unit = fields.Float(digits="Weight Decimal Precision")
-    # Keep the same field type as the core definition (Monetary): redefining it
-    # as Float drops the inherited compute and the line amount stops updating.
-    price_subtotal = fields.Monetary(digits="Weight Decimal Precision")
+    # El subtotal se mantiene como Monetary (mismo tipo que el núcleo): redefinirlo
+    # como Float perdería el compute heredado y dejaría de actualizarse el importe.
+    # Monetary no admite 'digits' (la precisión la define la moneda), por eso se omite.
+    price_subtotal = fields.Monetary()
 
     @api.onchange("product_id")
     def onchange_product_id(self):
