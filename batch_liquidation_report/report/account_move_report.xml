@@ -278,7 +278,7 @@
     >
             <attribute
         name="t-if"
-      >not line.display_type and lines_group['quantity'] != 0</attribute>
+      >line.display_type == 'product' and lines_group['quantity'] != 0</attribute>
         </xpath>
         <xpath expr="//td[3]" position="attributes">
             <attribute name="style">display:none;</attribute>
