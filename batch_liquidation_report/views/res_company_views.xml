@@ -4,12 +4,9 @@
         <field name="model">res.company</field>
         <field name="inherit_id" ref="base.view_company_form" />
         <field name="arch" type="xml">
+            <!-- KLO v18: sanitary_image se gestiona ahora desde klo_res_company_liquidation_stamp
+                 en "Información general", parte inferior derecha. Se quita de aquí para evitar duplicado. -->
             <field name="logo" position="after">
-                <field
-          name="sanitary_image"
-          widget="image"
-          class="float-left oe_avatar"
-        />
             </field>
         </field>
     </record>
