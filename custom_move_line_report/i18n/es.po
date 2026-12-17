@@ -43,6 +43,7 @@ msgstr "Ubicación de cliente"
 
 #. module: custom_move_line_report
 #: model:ir.model.fields,field_description:custom_move_line_report.field_stock_move_line_report__date
+#: model_terms:ir.ui.view,arch_db:custom_move_line_report.stock_move_line_report_view_search
 msgid "Date"
 msgstr "Fecha"
 
