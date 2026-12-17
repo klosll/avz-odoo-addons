@@ -10,7 +10,7 @@ class StockMoveLineReport(models.Model):
     _description = "Stock Move Line Report"
     _auto = False
 
-    date = fields.Datetime(readonly=True)
+    date = fields.Datetime(string="Date", readonly=True)
     product_id = fields.Many2one(
         string="Product",
         comodel_name="product.product",

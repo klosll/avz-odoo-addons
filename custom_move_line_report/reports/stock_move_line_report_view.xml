@@ -137,6 +137,7 @@
     <field name="model">stock.move.line.report</field>
     <field name="arch" type="xml">
       <search>
+        <field name="date" />
         <field name="ref" />
         <field name="product_id" />
         <field name="lot_id" />
