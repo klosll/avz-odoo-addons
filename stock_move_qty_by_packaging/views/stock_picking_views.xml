@@ -37,7 +37,7 @@
     <field name="priority">20</field>
     <field name="arch" type="xml">
       <xpath
-        expr="//field[@name='move_ids_without_package']/list/field[@name='name'][not(@column_invisible)]"
+        expr="//field[@name='move_ids_without_package']/list/field[@name='name']"
         position="after"
       >
         <field name="product_packaging_id" position="move" />
